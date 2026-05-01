@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Hourly vault maintenance scheduler for macOS.
+
+  SETUP:
+  1. Replace VAULT_PATH with the absolute path to your vault (e.g. /Users/you/Brain)
+  2. Copy to ~/Library/LaunchAgents/
+  3. Load: launchctl load ~/Library/LaunchAgents/com.yourvault.maintain.plist
+  4. Verify: launchctl list | grep yourvault
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.yourvault.maintain</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>VAULT_PATH/scripts/vault-maintain.sh</string>
+    </array>
+
+    <key>StartInterval</key>
+    <integer>3600</integer>
+
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>StandardOutPath</key>
+    <string>VAULT_PATH/heartbeat.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>VAULT_PATH/heartbeat.log</string>
+</dict>
+</plist>

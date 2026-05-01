@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Daily backup scheduler for macOS (runs at 02:00).
+
+  SETUP:
+  1. Replace VAULT_PATH with the absolute path to your vault
+  2. Copy to ~/Library/LaunchAgents/
+  3. Load: launchctl load ~/Library/LaunchAgents/com.yourvault.backup.plist
+  4. Verify: launchctl list | grep backup
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.yourvault.backup</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>VAULT_PATH/scripts/backup-vault.sh</string>
+    </array>
+
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>2</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>StandardOutPath</key>
+    <string>VAULT_PATH/heartbeat.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>VAULT_PATH/heartbeat.log</string>
+</dict>
+</plist>

@@ -1,0 +1,32 @@
+# ── Secrets — never commit these ─────────────────────────────────────────────
+Hippocampus/Keys.md
+Hypothalamus/Knowledge_Dump/
+.env
+.env.*
+*.key
+*.pem
+secrets/
+credentials/
+
+# ── Runtime state (AI session data) ──────────────────────────────────────────
+sessions/
+state/
+memory/MEMORY.md        # AI-written session memory — may contain personal details
+heartbeat.log
+*.jsonl
+
+# ── Large caches & generated files ───────────────────────────────────────────
+**/node_modules/
+**/.cache/
+.cache/
+*.log
+
+# ── Obsidian internals ────────────────────────────────────────────────────────
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.trash/
+
+# ── macOS ─────────────────────────────────────────────────────────────────────
+.DS_Store
+.AppleDouble
+.LSOverride

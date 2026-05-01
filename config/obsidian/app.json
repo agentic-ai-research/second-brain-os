@@ -1,0 +1,12 @@
+{
+  "defaultViewMode": "preview",
+  "newFileLocation": "folder",
+  "newFileFolderPath": "Inbox",
+  "attachmentFolderPath": "Inbox/attachments",
+  "userIgnoreFilters": [
+    "scripts/node_modules/",
+    "sessions/",
+    "heartbeat.log",
+    "**/.cache/"
+  ]
+}
