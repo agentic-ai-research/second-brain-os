@@ -1,0 +1,75 @@
+# =============================================================================
+# .gitignore — recommended for a personal Brain vault fork
+# =============================================================================
+#
+# Copy this file to `.gitignore` at the root of your fork. It is more
+# protective than the showcase-repo .gitignore because it assumes you are
+# running a *live* vault that may accumulate credentials, runtime state, and
+# personal content over time.
+#
+# The cardinal rule: if you are not sure whether a file is safe to commit,
+# add it here first and decide later. It is much easier to remove a line
+# from .gitignore than to redact a leaked credential from git history.
+# =============================================================================
+
+
+# ── Secrets — never commit ───────────────────────────────────────────────────
+# Files where credential values may live. Names of credentials are fine in
+# the vault; values are not.
+Hippocampus/Keys.md
+Hypothalamus/Knowledge_Dump/
+.env
+.env.*
+*.key
+*.pem
+secrets/
+credentials/
+
+
+# ── Runtime state (AI session data) ──────────────────────────────────────────
+# Files that change every minute and would generate constant diffs. Some of
+# these may contain personal details lifted from your conversations.
+sessions/
+state/
+memory/MEMORY.md
+heartbeat.log
+*.jsonl
+
+
+# ── Council state ────────────────────────────────────────────────────────────
+# The council harness keeps its own state outside the vault. Local state
+# files inside scripts/ are runtime caches and should not be committed.
+scripts/.council-heal-state.json
+scripts/.session-ingest-state.json
+scripts/.session-ingest.log
+
+
+# ── Caches, dependencies, generated files ────────────────────────────────────
+**/node_modules/
+**/.cache/
+.cache/
+*.log
+__pycache__/
+*.pyc
+
+
+# ── Obsidian internals ───────────────────────────────────────────────────────
+# Workspace state is per-machine and should not be shared.
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.trash/
+
+
+# ── Synthesis / private working notes ────────────────────────────────────────
+# Folders where you may dump raw, un-redacted personal content. Optional —
+# uncomment if you keep a private writing folder.
+# Synthesis/
+# Drafts/Private/
+
+
+# ── Operating system clutter ─────────────────────────────────────────────────
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+desktop.ini

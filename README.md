@@ -6,18 +6,30 @@
 
 <p align="center">
   <strong>A complete operating system for knowledge, thought, and human–AI collaboration.</strong><br/>
-  <a href="docs/DIAGRAMS.md">📊 System Diagrams</a> ·
-  <a href="vault/STRUCTURE.md">🧠 Vault Structure</a> ·
-  <a href="ai-integration/AGENT-DESIGN.md">🤖 AI Integration</a> ·
-  <a href="mcp/LIBRARY.md">🔌 MCP Library</a> ·
-  <a href="writing-canon/elegant-writing.md">✍️ Writing Canon</a>
+  <a href="docs/GETTING-STARTED.md">🚀 Get Started</a> ·
+  <a href="docs/HOW-IT-FEELS.md">🪞 How It Feels</a> ·
+  <a href="HISTORY.md">📜 History</a> ·
+  <a href="docs/DIAGRAMS.md">📊 Diagrams</a> ·
+  <a href="vault/STRUCTURE.md">🧠 Vault</a> ·
+  <a href="ai-integration/AGENT-DESIGN.md">🤖 AI</a> ·
+  <a href="mcp/LIBRARY.md">🔌 MCP</a> ·
+  <a href="writing-canon/elegant-writing.md">✍️ Writing</a>
 </p>
+
+---
+
+> **New here, or not a developer?**
+> Start with [**docs/GETTING-STARTED.md**](docs/GETTING-STARTED.md) — a friendly,
+> no-code-needed walkthrough. For a feel of what it's like to *use* the system,
+> read [**docs/HOW-IT-FEELS.md**](docs/HOW-IT-FEELS.md). For the development
+> story, read [**HISTORY.md**](HISTORY.md). Everything else on this page is
+> reference for when you have specific questions.
 
 ---
 
 This is not a productivity template. It is an architecture — a structured way of thinking about how you store, connect, and grow knowledge, and how you wire artificial intelligence into that process so the interface between human and machine becomes smooth, natural, and genuinely useful.
 
-Built on [Obsidian](https://obsidian.md). Refined through five years of daily note-taking, academic research, and building a multi-agent AI ecosystem from scratch.
+Built on [Obsidian](https://obsidian.md). Refined through years of daily note-taking, deep research, and building a multi-agent AI ecosystem from scratch. The full development chronology lives in [HISTORY.md](HISTORY.md).
 
 ---
 
@@ -166,8 +178,11 @@ scripts/
 ├── add-parent-links.py     # Inserts parent: frontmatter into notes that lack it
 ├── tag-emails.py           # Tags imported email notes by sender domain
 ├── link-emails.py          # Adds ## Connections footer to email notes
-├── backup-vault.sh         # Two-layer backup: git commit+push + rsync to Google Drive
-└── picoclaw-ingest.py      # Template for ingesting external data into the vault
+├── session-ingest.py       # Template for ingesting external session JSONLs into the vault
+├── backup-vault.sh         # Three-layer backup: git commit+push + rsync to Google Drive + external
+├── council-router.py       # Posts queued vault questions to the council chat
+├── council-health.py       # Detects council degradation patterns (writes _HEALTH.md)
+└── council-heal.py         # Auto-restarts bots stuck red for 3+ cycles
 ```
 
 The `vault-doctor.py` script is the most important. Run it any time you feel the vault has drifted:
