@@ -12,7 +12,11 @@ and never delete or overwrite intentional content.
 | `add-parent-links.py` | Via maintain | Inserts `parent:` frontmatter into new notes |
 | `tag-emails.py` | Via maintain | Tags email-imported notes by sender domain |
 | `link-emails.py` | Via maintain | Adds `## Connections` footer to email notes |
+| `session-ingest.py` | Every 30 min (launchd) | Converts external session JSONLs into markdown notes |
 | `backup-vault.sh` | Daily 02:00 (launchd) | git commit+push + rsync to Google Drive |
+| `council-router.py` | Every 60s (council sync) | Posts queued vault questions to the council chat |
+| `council-health.py` | Every 60s (council sync) | Detects degradation patterns; writes `_HEALTH.md` |
+| `council-heal.py` | Every 60s (council sync) | Auto-restarts bots stuck red for 3+ cycles |
 
 ---
 
@@ -125,11 +129,87 @@ launchctl load ~/Library/LaunchAgents/com.yourvault.backup.plist
 
 ---
 
+## The Council Scripts
+
+The three `council-*.py` scripts run together — typically once a minute, in
+order:
+
+```mermaid
+flowchart LR
+  A[council-router.py<br/>watch Questions/ →<br/>post to chat] --> B[<i>bots reply<br/>asynchronously</i>]
+  B --> C[council-health.py<br/>scan transcript →<br/>write _HEALTH.md]
+  C --> D[council-heal.py<br/>auto-restart<br/>red bots]
+  D -.-> A
+```
+
+### council-router.py
+
+Watches `Synapse/Council/Questions/` for notes with `status: pending`. For each
+new question, it posts the body to your council chat (Telegram, in this
+implementation) and stamps the note's frontmatter from `pending` to
+`in-deliberation` with a correlation ID.
+
+**Configuration:** TELEGRAM_BOT_TOKEN in `~/.council/.env`. COUNCIL_CHAT_ID
+either via env var or as a constant near the top of the file. The script
+refuses to run if the chat ID is still the placeholder.
+
+**Bring your own bot.** The script does not include credentials.
+
+### council-health.py
+
+Reads the most recent transcript JSONL produced by your council harness and
+writes a traffic-light report to `Synapse/Council/_HEALTH.md`. The report
+flags three failure modes:
+
+- 🔴 Model / infrastructure errors (rate limits, function-degraded, 4xx/5xx)
+- 🔴 Tool-call leakage (raw `<tool_call>` markup appearing as plain text)
+- 🟡 No-PASS pile-ups (multiple bots replying to a trivial input without
+  anyone calling PASS)
+
+**Configuration:** `COUNCIL_STATE_DIR` env var (default `~/.council`) — where
+the transcript JSONL files live.
+
+### council-heal.py
+
+Reads `_HEALTH.md` (the output of council-health.py) and counts how many
+consecutive cycles each bot has been red. After three reds, the corresponding
+launchd agent is auto-restarted (`launchctl kickstart -k`). A 10-minute
+cooldown prevents thrashing.
+
+**Configuration:** edit `BOT_AGENT` near the top of the file to map your bot
+display names to launchd agent labels. On Linux, swap the
+`launchctl kickstart` call for `systemctl --user restart <unit>`.
+
+The three scripts are deliberately independent. You can use the router on its
+own, or the health check on its own, or all three together.
+
+---
+
+## session-ingest.py
+
+A template for the common pattern: an external tool (a chat client, an AI
+agent harness, a coding assistant) writes session transcripts as JSONL files,
+and you want them to land in the vault as readable markdown notes.
+
+```bash
+python3 scripts/session-ingest.py
+```
+
+The script reads from `<VAULT>/sessions/*.jsonl` and writes to
+`<VAULT>/Hippocampus/Experiences/sessions/YYYY-MM-DD/HH-channel-id.md`. State
+is tracked in `.session-ingest-state.json` so re-runs are idempotent.
+
+**Adapt this for your own JSONL format** — the `parse_messages` and
+`render_markdown` functions are the parts you'll customise.
+
+---
+
 ## Adding New Scripts
 
 Follow these conventions:
 1. Script is idempotent (safe to run multiple times)
-2. Accepts optional vault path as first argument
+2. Accepts a `VAULT_PATH` env var or argv[1] for the vault path
 3. Prints a one-line summary at the end (captured by vault-maintain.sh)
 4. Appends to `heartbeat.log`, never overwrites
 5. Exits with code `0` on success, non-zero on hard failure
+6. No hardcoded credentials. Read them from a `.env` file or env var.
