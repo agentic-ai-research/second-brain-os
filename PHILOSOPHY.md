@@ -1,5 +1,10 @@
 # Philosophy
 
+> *This file is the design rationale. For the development story — what was
+> built when, and why — see [HISTORY.md](HISTORY.md). For a friendly
+> walkthrough of how to use the system, see
+> [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md).*
+
 ## Why Brain Anatomy?
 
 The folder names are not decorative. Each region in the human brain performs a distinct cognitive
